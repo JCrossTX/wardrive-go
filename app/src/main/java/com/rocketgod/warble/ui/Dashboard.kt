@@ -1092,7 +1092,12 @@ private fun DeviceReadout(beast: BeastState, fwStatus: String?, contacts: List<C
     val apList = contacts.filter { it.type == SignalType.WIFI && it.category != "WiFi Client" && it.liveByMonitor }
     val ble = contacts.count { it.type == SignalType.BLE && live(it) }
 
+    fun is6(c: Contact): Boolean {
+        c.frequency?.let { return it >= 5925 }
+        return false
+    }
     fun is5(c: Contact): Boolean {
+        if (is6(c)) return false
         c.frequency?.let { return it >= 4900 }
         c.channel?.let { return it >= 32 }
         return false
@@ -1100,18 +1105,20 @@ private fun DeviceReadout(beast: BeastState, fwStatus: String?, contacts: List<C
     val apRaw = apList.size
     val cliRaw = contacts.count { it.type == SignalType.WIFI && it.category == "WiFi Client" && it.liveByMonitor }
     val band5Raw = apList.count { is5(it) }
+    val band6Raw = apList.count { is6(it) }
 
     var heldAp by remember { mutableStateOf(0) }; var heldCli by remember { mutableStateOf(0) }
-    var heldB5 by remember { mutableStateOf(0) }; var heldAt by remember { mutableStateOf(0L) }
+    var heldB5 by remember { mutableStateOf(0) }; var heldB6 by remember { mutableStateOf(0) }; var heldAt by remember { mutableStateOf(0L) }
     val anyLive = apRaw > 0 || cliRaw > 0
-    if (anyLive) { heldAp = apRaw; heldCli = cliRaw; heldB5 = band5Raw; heldAt = now }
+    if (anyLive) { heldAp = apRaw; heldCli = cliRaw; heldB5 = band5Raw; heldB6 = band6Raw; heldAt = now }
     val idle = now - heldAt > 6_000L
     val ap = if (anyLive || idle) apRaw else heldAp
     val cli = if (anyLive || idle) cliRaw else heldCli
     val band5 = if (anyLive || idle) band5Raw else heldB5
-    val band24 = ap - band5
+    val band6 = if (anyLive || idle) band6Raw else heldB6
+    val band24 = ap - band5 - band6
     val serialEsp = a.idHex.contains("303a", true)
-    val dualBand = serialEsp || band5 > 0
+    val dualBand = serialEsp || band5 > 0 || band6 > 0
     var fx by remember { mutableStateOf(GhostEsp.ledFx) }
 
     val title = deviceName(fwStatus) ?: a.chipsetName
@@ -1141,6 +1148,7 @@ private fun DeviceReadout(beast: BeastState, fwStatus: String?, contacts: List<C
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                 BandChip("2.4 GHz", band24, accent)
                 BandChip("5 GHz", band5, accent)
+                BandChip("6 GHz", band6, accent)
             }
         }
         Spacer(Modifier.height(14.dp))

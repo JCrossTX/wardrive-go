@@ -339,7 +339,7 @@ fun FieldReportScreen(
                     Spacer(Modifier.width(8.dp))
                     Text("$monTotal", color = Palette.muted, fontFamily = Mono, fontSize = 14.sp)
                 }
-                if (monOpen) Text("Promiscuous 802.11 capture via an external adapter (AR9271, dual-band MT7612U, or high-gain RT3070) — access points and client stations, including devices the phone radio can't see.",
+                if (monOpen) Text("Promiscuous 802.11 capture via an external adapter (AR9271, dual-band MT7612U, tri-band MT7921AU, or high-gain RT3070) — access points and client stations, including devices the phone radio can't see.",
                     color = Palette.muted, fontFamily = Mono, fontSize = 11.sp, modifier = Modifier.padding(top = 4.dp, start = 2.dp))
             }
             if (monOpen) monitorCats.sortedByDescending { it.c }.forEach { cc ->

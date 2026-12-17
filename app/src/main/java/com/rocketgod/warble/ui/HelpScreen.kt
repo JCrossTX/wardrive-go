@@ -429,6 +429,11 @@ private fun ExternalAdaptersCard(accent: Color) {
             DeviceBullet("Realtek RTL8814AU", "88xxau", "Alfa AWUS1900 · 4-antenna AC1900", accent)
 
             Spacer(Modifier.height(10.dp))
+            Text("TRI-BAND · 2.4 + 5 + 6 GHz", color = accent, fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 13.sp)
+            Spacer(Modifier.height(4.dp))
+            DeviceBullet("MediaTek MT7921AU", "mt7921u", "Alfa AWUS036AXM", accent)
+
+            Spacer(Modifier.height(10.dp))
             Text("ESP32 SCANNERS · serial", color = accent, fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 13.sp)
             Spacer(Modifier.height(4.dp))
             DeviceBullet("ESP32 Marauder", "serial · AP scan", "JustCallMeKoko wardriver + other Marauder boards", accent)

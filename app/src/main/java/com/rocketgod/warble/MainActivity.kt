@@ -534,6 +534,7 @@ private fun App(uiFontScale: Float = 1f, onUiFontScale: (Float) -> Unit = {}) {
                 fwStatus = "Adapter came up but isn't receiving — resetting ($autoResetCount/2)…"
                 com.rocketgod.warble.usb.MonitorCapture.abort()
                 com.rocketgod.warble.usb.Mt7612uMonitor.abort()
+                com.rocketgod.warble.usb.Mt7921uMonitor.abort()
                 com.rocketgod.warble.usb.Rt3070Monitor.abort()
                 com.rocketgod.warble.usb.Rtl8821auMonitor.abort(); com.rocketgod.warble.usb.Rtl8814auMonitor.abort()
                 kotlinx.coroutines.delay(1400)
@@ -555,6 +556,7 @@ private fun App(uiFontScale: Float = 1f, onUiFontScale: (Float) -> Unit = {}) {
         if (cs0 == com.rocketgod.warble.usb.UsbBeast.Chipset.RTL8821AU ||
             cs0 == com.rocketgod.warble.usb.UsbBeast.Chipset.RTL8814AU ||
             cs0 == com.rocketgod.warble.usb.UsbBeast.Chipset.MT7612U ||
+            cs0 == com.rocketgod.warble.usb.UsbBeast.Chipset.MT7921AU ||
             cs0 == com.rocketgod.warble.usb.UsbBeast.Chipset.RT3070) armRxWatchdog()
         when (cs0) {
             com.rocketgod.warble.usb.UsbBeast.Chipset.RTL8187 -> {
@@ -587,6 +589,18 @@ private fun App(uiFontScale: Float = 1f, onUiFontScale: (Float) -> Unit = {}) {
                     if (com.rocketgod.warble.usb.Mt7612uLoader.upload(context, d) { st -> fwStatus = st }) {
                         kotlinx.coroutines.delay(300)
                         com.rocketgod.warble.usb.Mt7612uMonitor.run(context, d, { st -> fwStatus = st }) { batch ->
+                            vm.repo.feedMonitor(batch)
+                        }
+                    }
+                }
+                return
+            }
+            com.rocketgod.warble.usb.UsbBeast.Chipset.MT7921AU -> {
+
+                launchAdapterSession(d) {
+                    if (com.rocketgod.warble.usb.Mt7921uLoader.upload(context, d) { st -> fwStatus = st }) {
+                        kotlinx.coroutines.delay(300)
+                        com.rocketgod.warble.usb.Mt7921uMonitor.run(context, d, { st -> fwStatus = st }) { batch ->
                             vm.repo.feedMonitor(batch)
                         }
                     }
@@ -708,6 +722,7 @@ private fun App(uiFontScale: Float = 1f, onUiFontScale: (Float) -> Unit = {}) {
                             userStopped.set(true)
                             com.rocketgod.warble.usb.MonitorCapture.abort()
                             com.rocketgod.warble.usb.Mt7612uMonitor.abort()
+                            com.rocketgod.warble.usb.Mt7921uMonitor.abort()
                             com.rocketgod.warble.usb.Rt3070Monitor.abort(); com.rocketgod.warble.usb.Rtl8821auMonitor.abort(); com.rocketgod.warble.usb.Rtl8814auMonitor.abort()
                             com.rocketgod.warble.usb.KokoMarauder.abort()
                             com.rocketgod.warble.usb.GhostEsp.abort()
@@ -785,6 +800,7 @@ private fun App(uiFontScale: Float = 1f, onUiFontScale: (Float) -> Unit = {}) {
                     vm.stopScanning()
                     com.rocketgod.warble.usb.MonitorCapture.abort()
                     com.rocketgod.warble.usb.Mt7612uMonitor.abort()
+                    com.rocketgod.warble.usb.Mt7921uMonitor.abort()
                     com.rocketgod.warble.usb.Rt3070Monitor.abort(); com.rocketgod.warble.usb.Rtl8821auMonitor.abort(); com.rocketgod.warble.usb.Rtl8814auMonitor.abort()
                     com.rocketgod.warble.usb.BeastDiag.log("background: 'keep scanning' is off — stopped radios + location")
                 }
