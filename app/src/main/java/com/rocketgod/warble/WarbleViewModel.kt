@@ -607,6 +607,7 @@ class WarbleViewModel(app: Application) : AndroidViewModel(app) {
     fun setCaptureClients(on: Boolean) {
         captureClients.value = on
         com.rocketgod.warble.usb.Mt7612uMonitor.captureClients = on
+        com.rocketgod.warble.usb.Mt7921uMonitor.captureClients = on
         com.rocketgod.warble.usb.MonitorCapture.captureClients = on
 
     }

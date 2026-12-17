@@ -29,7 +29,7 @@ sealed interface BeastState {
 object UsbBeast {
     const val ACTION_PERMISSION = "com.rocketgod.wardrive.USB_PERMISSION"
 
-    enum class Chipset { AR9271, RTL8187, RTL8821AU, RTL8814AU, MT7612U, RT3070, KOKO, GHOST, FREEWILI, OTHER }
+    enum class Chipset { AR9271, RTL8187, RTL8821AU, RTL8814AU, MT7612U, MT7921AU, RT3070, KOKO, GHOST, FREEWILI, OTHER }
 
     fun chipset(d: UsbDevice): Chipset = when {
         d.vendorId == 0x0cf3 && (d.productId == 0x9271 || d.productId == 0x1006) -> Chipset.AR9271
@@ -38,6 +38,8 @@ object UsbBeast {
         d.vendorId == 0x0bda && d.productId == 0x0811 -> Chipset.RTL8821AU
 
         d.vendorId == 0x0bda && d.productId == 0x8813 -> Chipset.RTL8814AU
+
+        d.vendorId == 0x0e8d && d.productId == 0x7961 -> Chipset.MT7921AU
         d.vendorId == 0x0e8d && (d.productId == 0x7612 || d.productId == 0x7610) -> Chipset.MT7612U
 
         d.vendorId == 0x148f && (d.productId == 0x3070 || d.productId == 0x5370 || d.productId == 0x5372) -> Chipset.RT3070
@@ -54,7 +56,7 @@ object UsbBeast {
         0x0cf3 to setOf(0x9271, 0x1006),
         0x0bda to setOf(0x8187, 0x0811, 0x8812, 0x881a, 0x8813),
         0x148f to setOf(0x5370, 0x3070, 0x5372),
-        0x0e8d to setOf(0x7612, 0x7610),
+        0x0e8d to setOf(0x7612, 0x7610, 0x7961),
         0x10c4 to setOf(0xea60),
         0x303a to setOf(0x1001),
         0x093c to setOf(0x205a)
@@ -114,6 +116,7 @@ object UsbBeast {
     fun manager(ctx: Context): UsbManager = ctx.getSystemService(Context.USB_SERVICE) as UsbManager
 
     fun adapterPriority(d: UsbDevice): Int = when (chipset(d)) {
+        Chipset.MT7921AU -> 110
         Chipset.MT7612U -> 100
         Chipset.AR9271 -> 90
         Chipset.RTL8814AU -> 80
@@ -165,6 +168,7 @@ object UsbBeast {
         d.vendorId == 0x148f && d.productId == 0x5370 -> "Ralink RT5370"
         d.vendorId == 0x148f && d.productId == 0x3070 -> "Ralink RT3070"
         d.vendorId == 0x148f && d.productId == 0x5372 -> "Ralink RT5372"
+        d.vendorId == 0x0e8d && d.productId == 0x7961 -> "MediaTek MT7921AU · mt7921u"
         d.vendorId == 0x0e8d && d.productId == 0x7612 -> "MediaTek MT7612U · mt76x2u"
         d.vendorId == 0x0e8d && d.productId == 0x7610 -> "MediaTek MT7610U · mt76x0u"
 

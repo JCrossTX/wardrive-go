@@ -75,6 +75,7 @@ fun BoxScope.BeastOverlay(beast: BeastState, accent: androidx.compose.ui.graphic
 
         val serial = a != null && ((a.vid == 0x10c4 && a.pid == 0xea60) || (a.vid == 0x303a && a.pid == 0x1001))
         val mt = name.startsWith("MediaTek MT7612U")
+        val ax = name.startsWith("MediaTek MT7921AU")
         val engaged = a?.supported == true
         val hue = if (engaged) accent else Palette.ochre
         Box(Modifier.fillMaxSize().background(Palette.paper.copy(alpha = 0.9f)), contentAlignment = Alignment.Center) {
@@ -103,8 +104,9 @@ fun BoxScope.BeastOverlay(beast: BeastState, accent: androidx.compose.ui.graphic
                 Spacer(Modifier.height(6.dp))
                 Text(
                     when {
-                        !engaged -> "Wardrive Go drives the Atheros AR9271 (ath9k_htc), MediaTek MT7612U (mt76x2u), and ESP32 Marauder boards over serial. This one is detected but has no driver — swap to a supported adapter."
+                        !engaged -> "Wardrive Go drives the Atheros AR9271 (ath9k_htc), MediaTek MT7612U (mt76x2u), MediaTek MT7921AU (mt7921u), and ESP32 Marauder boards over serial. This one is detected but has no driver — swap to a supported adapter."
                         serial -> "serial wardriver engaged · passive Wi-Fi scan"
+                        ax -> "tri-band monitor mode ready · mt7921u (2.4 + 5 + 6 GHz)"
                         mt -> "dual-band monitor mode ready · mt76x2u (2.4 + 5 GHz)"
                         else -> "monitor mode ready"
                     },
